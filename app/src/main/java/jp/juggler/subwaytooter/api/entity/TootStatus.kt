@@ -213,6 +213,7 @@ class TootStatus(
     // Mastodon 4.0+ の翻訳結果
     var translation: TootTranslation? = null
     var show_translation: Boolean = false
+    var translation_loading: Boolean = false
 
     // 投稿元タンスのホスト名
     val originalApDomain: Host

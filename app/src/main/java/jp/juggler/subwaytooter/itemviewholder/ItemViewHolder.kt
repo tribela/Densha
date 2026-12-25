@@ -129,9 +129,9 @@ class ItemViewHolder(
     lateinit var tvMentions: MyTextView
     internal lateinit var tvContent: MyTextView
 
-    lateinit var llTranslation: View
-    lateinit var tvTranslationHeader: AppCompatTextView
-    internal lateinit var tvTranslationContent: MyTextView
+    lateinit var llTranslate: View
+    lateinit var btnTranslate: AppCompatButton
+    lateinit var tvTranslateInfo: AppCompatTextView
 
     lateinit var flMedia: View
     lateinit var llMedia: View
@@ -242,6 +242,7 @@ class ItemViewHolder(
             btnListTL,
             btnSearchTag,
             btnShowMedia,
+            btnTranslate,
             ivAvatar,
             ivCardImage,
             llBoosted,
@@ -275,7 +276,6 @@ class ItemViewHolder(
         // リンク処理用のMyLinkMovementMethod
         for (v in arrayOf(
             tvContent,
-            tvTranslationContent,
             tvMentions,
             tvContentWarning,
             tvCardText,
@@ -290,7 +290,6 @@ class ItemViewHolder(
             tvMentions.textSize = f
             tvContentWarning.textSize = f
             tvContent.textSize = f
-            tvTranslationContent.textSize = f
             btnShowMedia.textSize = f
             btnCardImageShow.textSize = f
             tvApplication.textSize = f
@@ -332,7 +331,6 @@ class ItemViewHolder(
             tvMentions.setLineSpacing(0f, spacing)
             tvContentWarning.setLineSpacing(0f, spacing)
             tvContent.setLineSpacing(0f, spacing)
-            tvTranslationContent.setLineSpacing(0f, spacing)
             btnShowMedia.setLineSpacing(0f, spacing)
             btnCardImageShow.setLineSpacing(0f, spacing)
             tvApplication.setLineSpacing(0f, spacing)
@@ -722,22 +720,6 @@ class ItemViewHolder(
                 topMargin = dip(3)
             }
 
-            llTranslation = verticalLayout {
-                lparams(matchParent, wrapContent) {
-                    topMargin = dip(4)
-                }
-                visibility = View.GONE
-
-                tvTranslationHeader = customView<AppCompatTextView> {
-                    textSize = 12f
-                    setPadding(0, dip(4), 0, dip(2))
-                }.lparams(matchParent, wrapContent)
-
-                tvTranslationContent = myTextView {
-                    setLineSpacing(lineSpacingExtra, 1.1f)
-                }.lparams(matchParent, wrapContent)
-            }
-
             val thumbnailHeight = actMain.appState.mediaThumbHeight
             flMedia = when (PrefB.bpVerticalArrangeThumbnails.value) {
                 true -> inflateVerticalMedia(thumbnailHeight)
@@ -774,6 +756,36 @@ class ItemViewHolder(
                 lparams(matchParent, wrapContent) {
                     topMargin = dip(0)
                 }
+            }
+        }
+    }
+
+    private fun _LinearLayout.inflateStatusTranslate() {
+        llTranslate = linearLayout {
+            lparams(matchParent, wrapContent) {
+                topMargin = dip(3)
+            }
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.GONE
+
+            btnTranslate = compatButton {
+                background = resDrawable(R.drawable.btn_bg_transparent_round6dp)
+                allCaps = false
+                minHeightCompat = dip(32)
+                setPadding(dip(4), dip(4), dip(6), dip(4))
+                textSize = 13f
+                includeFontPadding = false
+                compoundDrawablePadding = dip(4)
+            }.lparams(wrapContent, wrapContent)
+
+            tvTranslateInfo = customView<AppCompatTextView> {
+                textSize = 12f
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                maxLines = 2
+                ellipsize = TextUtils.TruncateAt.END
+                setPadding(dip(8), 0, 0, 0)
+            }.lparams(0, wrapContent) {
+                weight = 1f
             }
         }
     }
@@ -867,6 +879,7 @@ class ItemViewHolder(
 
                     inflateOpenSticker()
                     inflateStatusReplyInfo()
+                    inflateStatusTranslate()
                     inflateStatusContentWarning()
                     inflateStatusContents(actMain)
                     inflateStatusButtons(actMain)
