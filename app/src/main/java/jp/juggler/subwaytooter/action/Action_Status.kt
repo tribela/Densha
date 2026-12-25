@@ -623,8 +623,7 @@ fun canTranslateStatus(
     accessInfo: SavedAccount,
     status: TootStatus?,
 ): Boolean {
-    status ?: return false
-    val target = status.reblog ?: status
+    val target = status ?: return false
     if (accessInfo.isMisskey) return false
     val ti = TootInstance.getCached(accessInfo) ?: return false
     if (ti.translationEnabled != true) return false
@@ -647,8 +646,7 @@ fun ActMain.translateStatus(
     onLoading: (() -> Unit)? = null,
     onFinished: (() -> Unit)? = null,
 ) {
-    status ?: return
-    val target = status.reblog ?: status
+    val target = status ?: return
     if (!canTranslateStatus(this, accessInfo, target)) {
         onFinished?.invoke()
         return

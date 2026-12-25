@@ -7,6 +7,8 @@ import android.widget.ImageView
 import jp.juggler.subwaytooter.ActMain
 import jp.juggler.subwaytooter.R
 import jp.juggler.subwaytooter.actmain.checkAutoCW
+import jp.juggler.subwaytooter.action.canTranslateStatus
+import jp.juggler.subwaytooter.action.translateStatus
 import jp.juggler.subwaytooter.api.entity.TootAccount
 import jp.juggler.subwaytooter.api.entity.TootAttachment
 import jp.juggler.subwaytooter.api.entity.TootAttachmentLike
@@ -35,6 +37,7 @@ import jp.juggler.util.data.notEmpty
 import jp.juggler.util.data.notZero
 import jp.juggler.util.log.LogCategory
 import jp.juggler.util.ui.attrColor
+import jp.juggler.util.ui.createColoredDrawable
 import jp.juggler.util.ui.setIconDrawableId
 import jp.juggler.util.ui.textOrGone
 import jp.juggler.util.ui.vg
@@ -142,7 +145,7 @@ fun ItemViewHolder.showStatus(
             )
             .append(')')
     } else {
-        showPoll(status) ?: status.decoded_content
+        showPoll(status) ?: displayedStatusContent(status)
     }
 
     //			if( status.decoded_tags == null ){
@@ -180,52 +183,112 @@ fun ItemViewHolder.showStatus(
     showTranslation(status)
 }
 
-// 翻訳結果の表示 (Mastodon 4.0+)
-fun ItemViewHolder.showTranslationLoading() {
-    llTranslation.visibility = View.VISIBLE
-    tvTranslationHeader.visibility = View.GONE
-    tvTranslationContent.apply {
-        setTextColor(colorTextContent)
-        alpha = 0.7f
-        text = activity.getString(R.string.translation_loading)
+// 翻訳ボタンと翻訳表示 (Mastodon 4.0+)
+fun ItemViewHolder.showTranslation(status: TootStatus) {
+    val enabled = canTranslateStatus(activity, accessInfo, status)
+    llTranslate.visibility = if (enabled) View.VISIBLE else View.GONE
+    if (!enabled) return
+
+    val accent = activity.attrColor(R.attr.colorLink)
+    btnTranslate.setTextColor(accent)
+    btnTranslate.setCompoundDrawablesRelativeWithIntrinsicBounds(
+        createColoredDrawable(activity, R.drawable.ic_translate, accent, 1f),
+        null,
+        null,
+        null,
+    )
+    btnTranslate.isEnabled = !status.translation_loading
+    btnTranslate.alpha = if (status.translation_loading) 0.7f else 1f
+
+    tvTranslateInfo.setTextColor(colorTextContent)
+    tvTranslateInfo.alpha = 0.7f
+
+    val translation = status.translation
+    when {
+        status.translation_loading -> {
+            btnTranslate.text = activity.getString(R.string.translation_loading)
+            tvTranslateInfo.visibility = View.GONE
+        }
+
+        translation != null && status.show_translation -> {
+            btnTranslate.text = activity.getString(R.string.show_original)
+            val lang = translation.detected_source_language ?: translation.language
+            val provider = translation.provider
+            val info = when {
+                lang != null && provider != null ->
+                    activity.getString(R.string.translation_header, lang, provider)
+
+                lang != null ->
+                    activity.getString(R.string.translation_header_no_provider, lang)
+
+                else -> null
+            }
+            tvTranslateInfo.text = info
+            tvTranslateInfo.visibility = if (info.isNullOrEmpty()) View.GONE else View.VISIBLE
+        }
+
+        else -> {
+            btnTranslate.text = activity.getString(R.string.translate)
+            tvTranslateInfo.visibility = View.GONE
+        }
     }
 }
 
-fun ItemViewHolder.showTranslation(status: TootStatus) {
-    val target = status.reblog ?: status
-    val translation = target.translation
-    if (translation == null || !target.show_translation) {
-        llTranslation.visibility = View.GONE
+// 表示中の本文。翻訳を表示中なら翻訳文に差し替える
+private fun ItemViewHolder.displayedStatusContent(status: TootStatus): Spannable {
+    val translation = status.translation
+    return if (translation != null && status.show_translation) {
+        translation.decoded_content
+    } else {
+        status.decoded_content
+    }
+}
+
+private fun ItemViewHolder.displayedSpoilerText(status: TootStatus): Spannable {
+    val translation = status.translation
+    return if (translation != null && status.show_translation) {
+        translation.decoded_spoiler_text?.takeIf { it.isNotEmpty() } ?: status.decoded_spoiler_text
+    } else {
+        status.decoded_spoiler_text
+    }
+}
+
+private fun ItemViewHolder.refreshTranslatedContent(status: TootStatus) {
+    if (status.time_deleted_at <= 0L) {
+        contentInvalidator.text = showPoll(status) ?: displayedStatusContent(status)
+    }
+    showSpoilerTextAndContent(status)
+}
+
+fun ItemViewHolder.clickTranslate() {
+    val status = statusShowing ?: return
+    if (!canTranslateStatus(activity, accessInfo, status)) return
+
+    if (status.translation != null) {
+        status.show_translation = !status.show_translation
+        refreshTranslatedContent(status)
+        showTranslation(status)
         return
     }
+    if (status.translation_loading) return
 
-    llTranslation.visibility = View.VISIBLE
-    tvTranslationHeader.visibility = View.VISIBLE
-    tvTranslationHeader.setTextColor(colorTextContent)
-    tvTranslationHeader.alpha = 0.7f
-    tvTranslationContent.setTextColor(colorTextContent)
-    tvTranslationContent.alpha = 1f
+    status.translation_loading = true
+    showTranslation(status)
 
-    val lang = translation.detected_source_language ?: translation.language
-    val provider = translation.provider
-    val header = when {
-        lang != null && provider != null ->
-            activity.getString(R.string.translation_header, lang, provider)
-
-        lang != null ->
-            activity.getString(R.string.translation_header_no_provider, lang)
-
-        else ->
-            activity.getString(R.string.translation)
-    }
-    tvTranslationHeader.text = header
-    tvTranslationHeader.setOnClickListener(null)
-    tvTranslationHeader.isClickable = false
-
-    val sb = SpannableStringBuilder()
-    translation.decoded_spoiler_text?.let { sb.append(it).append("\n\n") }
-    sb.append(translation.decoded_content)
-    tvTranslationContent.text = sb
+    activity.translateStatus(
+        accessInfo,
+        status,
+        onLoading = {
+            if (statusShowing === status) showTranslation(status)
+        },
+        onFinished = {
+            status.translation_loading = false
+            if (statusShowing === status) {
+                refreshTranslatedContent(status)
+                showTranslation(status)
+            }
+        },
+    )
 }
 
 // 投票の表示
@@ -254,7 +317,7 @@ private fun ItemViewHolder.showSpoilerTextAndContent(status: TootStatus) {
         decodedSpoilerText.isNotEmpty() -> {
             // 元データに含まれるContent Warning を使う
             llContentWarning.visibility = View.VISIBLE
-            spoilerInvalidator.text = status.decoded_spoiler_text
+            spoilerInvalidator.text = displayedSpoilerText(status)
             val cwShown = daoContentWarning.isShown(status, accessInfo.expandCw)
             setContentVisibility(cwShown)
         }

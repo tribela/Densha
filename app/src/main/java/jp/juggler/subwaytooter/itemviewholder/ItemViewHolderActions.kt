@@ -74,6 +74,7 @@ fun ItemViewHolder.onClickImpl(v: View?) {
             btnHideMedia, btnCardImageHide -> showHideMediaViews(false)
             btnShowMedia, btnCardImageShow -> showHideMediaViews(true)
             btnContentWarning -> toggleContentWarning()
+            btnTranslate -> clickTranslate()
             ivAvatar -> clickAvatar(pos)
             ivQuotedAvatar -> statusShowing?.quote?.account
                 ?.let { activity.userProfileLocal(pos, accessInfo, it) }
