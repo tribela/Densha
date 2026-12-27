@@ -16,7 +16,7 @@ an Android Mastodon client (Kotlin + Jetpack Compose alongside classic views).
 | Kotlin namespace | `jp.juggler.subwaytooter` (unchanged on purpose — changing it churns every import and collides with upstream PRs) |
 | Application IDs | `io.github.tribela.densha` (fcm) / `io.github.tribela.densha.noFcm` (nofcm) |
 | Variants | Flavors `fcm` (Google Play, needs Densha's `google-services.json`) and `nofcm` (local/F-Droid; use for dev) |
-| SDK | compile 36, target 35, min 26; JVM target 17 |
+| SDK | compile 36, target 36, min 26; JVM target 17 |
 | Build | Gradle wrapper 8.14.3, JDK 21 (CI uses Temurin 21) |
 
 Fork-only work (branding, application id, package-derived plumbing) lives directly on

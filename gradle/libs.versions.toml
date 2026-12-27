@@ -85,7 +85,7 @@ stBuildToolsVersion = "36.0.0"
 #noinspection UnusedVersionCatalogEntry
 stCompileSdkVersion = "36"
 #noinspection UnusedVersionCatalogEntry
-stTargetSdkVersion = "35"
+stTargetSdkVersion = "36"
 #noinspection UnusedVersionCatalogEntry
 stMinSdkVersion = "26"
 #noinspection UnusedVersionCatalogEntry
