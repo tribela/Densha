@@ -366,6 +366,7 @@ fun ItemViewHolder.showBoost(
     reblogVisibility: TootVisibility? = null,
     showAvatar: Boolean = true,
     avatarNameReplacement: CharSequence? = null,
+    boostTextOverride: CharSequence? = null,
 ) {
     boostAccount = whoRef
 
@@ -400,7 +401,7 @@ fun ItemViewHolder.showBoost(
     )
     setAcct(tvBoostedAcct, accessInfo, who)
 
-    val text = activity.getSpannedString(
+    val text = boostTextOverride ?: activity.getSpannedString(
         stringId,
         avatarNameReplacement ?: who.decodeDisplayNameCached(activity),
     )
