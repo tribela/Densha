@@ -78,8 +78,19 @@ fun ItemViewHolder.onClickImpl(v: View?) {
             ivQuotedAvatar -> statusShowing?.quote?.account
                 ?.let { activity.userProfileLocal(pos, accessInfo, it) }
 
-            llQuoted -> statusShowing?.quote
-                ?.let { activity.clickConversation(pos, accessInfo, status = it) }
+            llQuoted -> {
+                val status = statusShowing
+                val quoted = status?.quote
+                when {
+                    quoted != null ->
+                        activity.clickConversation(pos, accessInfo, status = quoted)
+
+                    status != null &&
+                            status.quote_fallback_url != null &&
+                            !status.quote_fallback_muted ->
+                        resolveQuoteFallback(status, notifyError = true)
+                }
+            }
             llBoosted -> boostedAction()
             llReply -> clickReplyInfo(pos, accessInfo, column.type, statusReply, statusShowing)
 

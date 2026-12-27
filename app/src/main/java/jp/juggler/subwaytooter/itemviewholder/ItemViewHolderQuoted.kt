@@ -3,9 +3,14 @@ package jp.juggler.subwaytooter.itemviewholder
 import android.text.SpannableStringBuilder
 import android.view.View
 import jp.juggler.subwaytooter.R
+import jp.juggler.subwaytooter.action.resolveQuoteUrl
 import jp.juggler.subwaytooter.api.entity.TootStatus
 import jp.juggler.subwaytooter.calcIconRound
+import jp.juggler.subwaytooter.column.isConversation
+import jp.juggler.subwaytooter.column.isQuotedStatusMuted
 import jp.juggler.subwaytooter.table.daoMediaShown
+import jp.juggler.util.log.showToast
+import jp.juggler.util.ui.attrColor
 import jp.juggler.util.ui.vg
 
 // 引用された投稿をインラインのブロックで表示する (Mastodon 4.4+)
@@ -13,17 +18,23 @@ fun ItemViewHolder.showQuotedStatus(status: TootStatus) {
 
     val quoted = status.quote
     if (quoted == null) {
-        llQuoted.visibility = View.GONE
-        ivQuotedThumbnails.forEach {
-            it.setImageUrl(0f, null)
-            it.visibility = View.GONE
+        if (status.quote_fallback_url != null) {
+            showQuotedFallback(status)
+        } else {
+            clearQuotedStatus()
         }
-        quotedNameInvalidator.text = ""
-        quotedContentInvalidator.text = ""
         return
     }
 
     llQuoted.visibility = View.VISIBLE
+
+    // プレースホルダ表示から切り替わった場合に備えてヘッダーを戻す
+    ivQuotedAvatar.visibility = View.VISIBLE
+    tvQuotedName.visibility = View.VISIBLE
+    tvQuotedAcct.visibility = View.VISIBLE
+    tvQuotedTime.visibility = View.VISIBLE
+    tvQuotedContent.visibility = View.VISIBLE
+    tvQuotedContent.setTextColor(colorTextContent)
 
     val whoRef = quoted.accountRef
     val who = whoRef.get()
@@ -50,6 +61,93 @@ fun ItemViewHolder.showQuotedStatus(status: TootStatus) {
     tvQuotedContent.vg(spoiler.isNotEmpty() || quoted.decoded_content.isNotEmpty())
 
     showQuotedAttachments(quoted, hideMedia = spoiler.isNotEmpty())
+}
+
+private fun ItemViewHolder.clearQuotedStatus() {
+    llQuoted.visibility = View.GONE
+    ivQuotedThumbnails.forEach {
+        it.setImageUrl(0f, null)
+        it.visibility = View.GONE
+    }
+    quotedNameInvalidator.text = ""
+    quotedContentInvalidator.text = ""
+}
+
+// ミスキーの quote-inline など、引用先を本文にしか持たない投稿のプレースホルダ表示
+private fun ItemViewHolder.showQuotedFallback(status: TootStatus) {
+    llQuoted.visibility = View.VISIBLE
+
+    ivQuotedAvatar.visibility = View.GONE
+    tvQuotedName.visibility = View.GONE
+    tvQuotedAcct.visibility = View.GONE
+    tvQuotedTime.visibility = View.GONE
+    llQuotedMedia.visibility = View.GONE
+    ivQuotedThumbnails.forEach {
+        it.setImageUrl(0f, null)
+        it.visibility = View.GONE
+    }
+    quotedNameInvalidator.text = ""
+
+    val (textRes, color) = when {
+        status.quote_fallback_muted ->
+            R.string.muted_quote to colorTextContent
+
+        status.quote_fallback_resolving ->
+            R.string.quote_loading to colorTextContent
+
+        else ->
+            R.string.show_quoted_post to activity.attrColor(R.attr.colorLink)
+    }
+    tvQuotedContent.setTextColor(color)
+    quotedContentInvalidator.text = activity.getString(textRes)
+}
+
+// 本文中の quote-inline から引用先を解決する。結果は status.quote に反映する
+fun ItemViewHolder.resolveQuoteFallback(status: TootStatus, notifyError: Boolean) {
+    val url = status.quote_fallback_url ?: return
+    if (status.quote != null ||
+        status.quote_fallback_muted ||
+        status.quote_fallback_resolving
+    ) {
+        return
+    }
+    status.quote_fallback_resolving = true
+    if (statusShowing === status) showQuotedStatus(status)
+
+    activity.resolveQuoteUrl(accessInfo, url) { quoted, error ->
+        status.quote_fallback_resolving = false
+        when {
+            quoted != null -> {
+                status.quote_fallback_failed = false
+                if (column.isQuotedStatusMuted(quoted)) {
+                    status.quote_fallback_muted = true
+                } else {
+                    status.quote = quoted
+                }
+            }
+
+            error != null -> {
+                status.quote_fallback_failed = true
+                if (notifyError) activity.showToast(true, error)
+            }
+        }
+        if (statusShowing === status) showQuotedStatus(status)
+    }
+}
+
+// 会話カラムでトゥートを開いたときだけ引用を自動で解決する (タイムラインではタップ時のみ)
+fun ItemViewHolder.autoResolveQuoteFallback(status: TootStatus) {
+    if (!column.isConversation || !status.conversation_main) return
+    // シード表示中にも解決を始めると、ロード完了後に置き換わる別インスタンスでもう一度リクエストしてしまう
+    if (column.bInitialLoading) return
+    if (status.quote != null || status.quote_fallback_url == null) return
+    if (status.quote_fallback_resolving ||
+        status.quote_fallback_failed ||
+        status.quote_fallback_muted
+    ) {
+        return
+    }
+    resolveQuoteFallback(status, notifyError = false)
 }
 
 private fun ItemViewHolder.showQuotedAttachments(quoted: TootStatus, hideMedia: Boolean) {

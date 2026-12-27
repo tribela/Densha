@@ -217,6 +217,12 @@ class TootStatus(
     var conversationSummary: TootConversationSummary? = null
     var conversation_main: Boolean = false
 
+    // ミスキーの quote-inline など、本文中の引用リンクから解決する引用
+    var quote_fallback_url: String? = null
+    var quote_fallback_resolving: Boolean = false
+    var quote_fallback_failed: Boolean = false
+    var quote_fallback_muted: Boolean = false
+
     // 投稿元タンスのホスト名
     val originalApDomain: Host
         get() = account.apDomain
@@ -1104,9 +1110,10 @@ class TootStatus(
             val removeQt = false
 
             // content
+            var quoteFallbackUrl: String? = null
             val content = src.string("content")?.let { sv ->
                 when {
-                    quotedStatus != null -> reQuoteInline.replace(sv, "")
+                    quotedStatus != null -> reQuoteInlineBlock.replace(sv, "")
 
                     removeQt -> {
                         log.d("removeQt? $sv")
@@ -1119,7 +1126,10 @@ class TootStatus(
                         }
                     }
 
-                    else -> sv
+                    else -> extractQuoteInline(sv)?.let { pair ->
+                        quoteFallbackUrl = pair.first
+                        pair.second
+                    } ?: sv
                 }
             }
 
@@ -1258,6 +1268,7 @@ class TootStatus(
 
                 // 引用先はインラインのブロックで表示するのでプレビューカードは作らない
                 quote = quotedStatus
+                quote_fallback_url = quoteFallbackUrl
                 quoteApprovalCurrentUser =
                     src.jsonObject("quote_approval")?.string("current_user")
 
@@ -1287,8 +1298,24 @@ class TootStatus(
         }
 
         // Mastodon 4.4+ は引用先の URL を表す行を content に埋め込むので、引用ブロックを表示する場合は取り除く
-        private val reQuoteInline =
-            """<p class="quote-inline">.*?</p>""".toRegex(RegexOption.DOT_MATCHES_ALL)
+        // ミスキーは <span class="quote-inline">RE: <a href="...">...</a></span> を本文に埋め込む
+        private val reQuoteInlineBlock =
+            """<(p|span)\b[^>]*\bclass="[^"]*\bquote-inline\b[^"]*"[^>]*>.*?</\1>"""
+                .toRegex(RegexOption.DOT_MATCHES_ALL)
+
+        private val reQuoteInlineHref =
+            """href\s*=\s*["']([^"']+)["']""".toRegex(RegexOption.IGNORE_CASE)
+
+        // 本文中の quote-inline から引用先 URL を取り出し、本文からその行を除く
+        private fun extractQuoteInline(sv: String): Pair<String, String>? {
+            val block = reQuoteInlineBlock.find(sv)?.value ?: return null
+            val href = reQuoteInlineHref.find(block)?.groupValues?.getOrNull(1) ?: return null
+            val url = HTMLDecoder.decodeEntity(href).trim()
+            if (!url.startsWith("https://") && !url.startsWith("http://")) return null
+            val stripped = reQuoteInlineBlock.replace(sv, "")
+                .replace(Regex("""(?:<br\s*/?>\s*)+$""", RegexOption.IGNORE_CASE), "")
+            return Pair(url, stripped)
+        }
 
         const val LANGUAGE_CODE_UNKNOWN = "unknown"
         const val LANGUAGE_CODE_DEFAULT = "default"
@@ -1355,6 +1382,13 @@ class TootStatus(
             m = reStatusPage.matcher(this)
             if (m.find()) {
                 return FindStatusIdFromUrlResult(EntityId(m.groupEx(3)!!), m.groupEx(1)!!, this)
+            }
+
+            // https://mastodon.juggler.jp/users/who/statuses/(status_id)
+            // ミスキーの引用リンクは引用先の公開ページではなく ActivityPub の URI を使う
+            m = reTootUriAP1.matcher(this)
+            if (m.find()) {
+                return FindStatusIdFromUrlResult(EntityId(m.groupEx(2)!!), m.groupEx(1)!!, this)
             }
 
             // https://misskey.xyz/notes/(id)
