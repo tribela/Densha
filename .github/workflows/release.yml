@@ -141,6 +141,31 @@ jobs:
           next_heading = re.search(r"^## ", rest, re.M)
           body = rest[:next_heading.start()] if next_heading else rest
           pathlib.Path("release-notes.md").write_text(body.strip() + "\n", encoding="utf-8")
+
+          blocks = []
+          current = None
+          for raw in body.splitlines():
+              if not raw.strip() or raw.startswith("### "):
+                  continue
+              if raw.startswith("- "):
+                  if current:
+                      blocks.append(current)
+                  current = "• " + raw[2:].strip()
+              elif raw.startswith("  ") and current:
+                  current += " " + raw.strip()
+              else:
+                  if current:
+                      blocks.append(current)
+                      current = None
+                  blocks.append(raw.strip())
+          if current:
+              blocks.append(current)
+          note = "\n".join(blocks).replace("`", "").strip()
+          if len(note) > 500:
+              note = note[:497].rstrip() + "..."
+          play_notes = pathlib.Path("play-notes")
+          play_notes.mkdir(exist_ok=True)
+          (play_notes / "whatsnew-en-US").write_text(note + "\n", encoding="utf-8")
           PY
 
       - name: Create GitHub Release
@@ -165,3 +190,4 @@ jobs:
           releaseFiles: app/build/outputs/bundle/fcmRelease/app-fcm-release.aab
           tracks: ${{ inputs.track || 'beta' }}
           status: ${{ inputs.status || 'draft' }}
+          whatsNewDirectory: ${{ startsWith(github.ref, 'refs/tags/') && 'play-notes' || '' }}
