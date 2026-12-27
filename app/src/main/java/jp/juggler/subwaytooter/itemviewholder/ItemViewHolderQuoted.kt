@@ -99,7 +99,12 @@ private fun ItemViewHolder.showQuotedFallback(status: TootStatus) {
             R.string.show_quoted_post to activity.attrColor(R.attr.colorLink)
     }
     tvQuotedContent.setTextColor(color)
-    quotedContentInvalidator.text = activity.getString(textRes)
+    // ミュートされた引用ではリンク先も見せない
+    val url = status.quote_fallback_url
+    quotedContentInvalidator.text = when {
+        url == null || status.quote_fallback_muted -> activity.getString(textRes)
+        else -> activity.getString(textRes) + "\n" + url
+    }
 }
 
 // 本文中の quote-inline から引用先を解決する。結果は status.quote に反映する
