@@ -11,7 +11,7 @@ an Android Mastodon client (Kotlin + Jetpack Compose alongside classic views).
 
 | Thing | Value |
 |---|---|
-| Fork remote | `origin` = `git@github.com:tribela/SubwayTooter.git` |
+| Fork remote | `origin` = `git@github.com:tribela/Densha.git` |
 | Upstream remote | `upstream` = `https://github.com/tateisu/SubwayTooter` |
 | Kotlin namespace | `jp.juggler.subwaytooter` (unchanged on purpose — changing it churns every import and collides with upstream PRs) |
 | Application IDs | `io.github.tribela.densha` (fcm) / `io.github.tribela.densha.noFcm` (nofcm) |
@@ -20,30 +20,30 @@ an Android Mastodon client (Kotlin + Jetpack Compose alongside classic views).
 | Build | Gradle wrapper 8.14.3, JDK 17+ |
 
 Fork-only work (branding, application id, package-derived plumbing) lives directly on
-`personal`; it is not upstream-PR-able.
+`densha`; it is not upstream-PR-able.
 
 ## Branch covenant
 
 This is the part that matters most. It is a standing agreement, not a suggestion.
 
 - `main` mirrors `upstream/main`. Never commit on it, never branch work off anything else.
-- **`personal` is the linear trunk.** Implement features there: commit directly and push.
+- **`densha` is the linear trunk.** Implement features there: commit directly and push.
 - **Upstream PRs are staged on `feature/<short-topic>` branches cut from `main`**, and the
-  work is transferred by **cherry-picking the specific commits** from `personal`.
+  work is transferred by **cherry-picking the specific commits** from `densha`.
   Example:
   ```bash
   git switch -c feature/my-topic main
   git cherry-pick <sha1> <sha2>     # only the commits that belong upstream
   git push -u origin feature/my-topic
-  git switch personal
+  git switch densha
   ```
-- **Never merge a feature branch back into `personal`.** The two histories are not meant to
-  meet; `personal` already has the work, and a merge drags `main` history into the trunk.
+- **Never merge a feature branch back into `densha`.** The two histories are not meant to
+  meet; `densha` already has the work, and a merge drags `main` history into the trunk.
   (Older `--no-ff` merges exist in history; do not repeat that pattern.)
 - Feature branches never carry fork-only changes: no branding, no application-id edits, no
   local dev/QA plumbing. Keep those off the PR.
 - One topic per branch; one self-contained commit per fix or change inside it. If you add a
-  follow-up fix on `personal`, cherry-pick it onto the same feature branch as its own commit.
+  follow-up fix on `densha`, cherry-pick it onto the same feature branch as its own commit.
 
 ## Build
 
@@ -191,7 +191,7 @@ Messages follow the shape already in the history: `prefix: subject`, then a body
 - One self-contained change per commit. A follow-up fix to a feature is its own commit on the
   same feature branch — never squashed into an unrelated commit and never a plain "fix typo"
   with no topic.
-- Fork-only work stays on `personal`; a commit that belongs in an upstream PR must be
+- Fork-only work stays on `densha`; a commit that belongs in an upstream PR must be
   cherry-pickable on its own, so keep branding and local-dev edits out of it.
 - Commits written with an agent keep the tool's `Co-authored-by:` trailer. Do not add
   attribution for yourself beyond that.
@@ -206,4 +206,4 @@ Messages follow the shape already in the history: `prefix: subject`, then a body
 3. Dialogs/menus were actually tapped; confirm the server request or state change, not just
    that the row rendered.
 4. If the work is upstream-PR-able, the cherry-picked `feature/<topic>` branch exists and the
-   fork-only commits stayed on `personal`.
+   fork-only commits stayed on `densha`.
