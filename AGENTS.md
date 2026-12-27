@@ -15,9 +15,9 @@ an Android Mastodon client (Kotlin + Jetpack Compose alongside classic views).
 | Upstream remote | `upstream` = `https://github.com/tateisu/SubwayTooter` |
 | Kotlin namespace | `jp.juggler.subwaytooter` (unchanged on purpose — changing it churns every import and collides with upstream PRs) |
 | Application IDs | `io.github.tribela.densha` (fcm) / `io.github.tribela.densha.noFcm` (nofcm) |
-| Variants | Flavors `nofcm` (use this) and `fcm` (broken without a matching `google-services.json`) |
+| Variants | Flavors `fcm` (Google Play, needs Densha's `google-services.json`) and `nofcm` (local/F-Droid; use for dev) |
 | SDK | compile 36, target 35, min 26; JVM target 17 |
-| Build | Gradle wrapper 8.14.3, JDK 17+ |
+| Build | Gradle wrapper 8.14.3, JDK 21 (CI uses Temurin 21) |
 
 Fork-only work (branding, application id, package-derived plumbing) lives directly on
 `densha`; it is not upstream-PR-able.
@@ -58,6 +58,26 @@ This is the part that matters most. It is a standing agreement, not a suggestion
 ./gradlew :app:assembleNofcmDebug
 # -> app/build/outputs/apk/nofcm/debug/app-nofcm-debug.apk
 ```
+
+## Release (GitHub Actions)
+
+- `.github/workflows/test.yml` runs `:app:compileNofcmDebugKotlin` and
+  `:app:testNofcmDebugUnitTest` on pushes to `densha` and pull requests, with a dummy
+  `keystore.properties` (Gradle reads it at configuration time).
+- `.github/workflows/release.yml` runs on `densha-v*` tags (and `workflow_dispatch`):
+  it builds the signed Google Play (`fcm`) AAB and APK, uploads them as artifacts, creates a
+  GitHub Release with both files, and uploads the AAB to Google Play when the service account
+  secret is configured. Manual dispatch defaults to the `internal` track.
+- Densha versions are separate from upstream SubwayTooter: local builds default to
+  `versionName = "1.0.0"` / `versionCode = 1000`. A tag `densha-v1.0.0` sets versionName to
+  `1.0.0`; versionCode is `git rev-list --count HEAD` so it always increases. Use
+  `-PdenshaVersionName=... -PdenshaVersionCode=...` to override locally.
+- Required GitHub Actions secrets: `RELEASE_KEYSTORE_BASE64` (base64 of the shared release
+  keystore), `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`,
+  `GOOGLE_SERVICES_JSON` (Densha's `io.github.tribela.densha` Firebase config), and optional
+  `PLAY_SERVICE_ACCOUNT_JSON` (Google Play service account JSON; without it the Play upload
+  step is skipped). Never commit these files. The first Play release must be created manually
+  in Play Console.
 
 Do not ship an `fcm` build until a `google-services.json` for the new application id exists.
 The one in the tree belongs to the upstream author's Firebase project; using it would route

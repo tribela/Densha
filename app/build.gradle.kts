@@ -19,13 +19,17 @@ val keystoreProperties = Properties().apply {
     load(FileInputStream(keystorePropertiesFile))
 }
 
+// Densha独自のバージョン。タグリリースではCIから -PdenshaVersionCode/-PdenshaVersionName で上書きする
+val denshaVersionCode = providers.gradleProperty("denshaVersionCode").orNull?.toIntOrNull() ?: 1000
+val denshaVersionName = providers.gradleProperty("denshaVersionName").orNull?.takeIf { it.isNotBlank() } ?: "1.0.0"
+
 android {
     namespace = "jp.juggler.subwaytooter"
 
     defaultConfig {
         applicationId = "io.github.tribela.densha"
-        versionCode = 551
-        versionName = "5.551"
+        versionCode = denshaVersionCode
+        versionName = denshaVersionName
     }
 
     buildFeatures {
@@ -242,7 +246,7 @@ dependencies {
 fun willApplyGoogleService(): Boolean {
     val taskRequestsString = gradle.startParameter.taskRequests.toString()
 
-    val isMatch = """(assemble|generate|connected)Fcm""".toRegex()
+    val isMatch = """(assemble|bundle|generate|connected)Fcm""".toRegex()
         .find(taskRequestsString) != null
 
     println("willApplyGoogleService=$isMatch. $taskRequestsString")
