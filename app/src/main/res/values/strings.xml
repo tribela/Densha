@@ -1067,6 +1067,8 @@
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="muted_quote">Muted quote</string>
+    <string name="show_quoted_post">Show quoted post</string>
+    <string name="quote_loading">Loading quote…</string>
     <string name="quoted_post_content_warning">CW: %1$s</string>
     <string name="post_quote_not_allowed">This post cannot be quoted. It may have been deleted, or its quote policy does not allow it.</string>
     <string name="button_accent_color">Button accent color</string>

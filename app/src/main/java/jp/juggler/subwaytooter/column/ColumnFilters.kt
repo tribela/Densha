@@ -191,6 +191,26 @@ private fun Column.isFilteredByAttachment(status: TootStatus): Boolean {
     return !(matchMedia || matchHighlight)
 }
 
+// クライアント側で解決した引用はマストドンのバックエンドのミュート/ブロック/フィルタを通らないので、
+// 表示する前にクライアント側のフィルタを適用する
+fun Column.isQuotedStatusMuted(status: TootStatus): Boolean {
+    if (status.muted || status.checkMuted()) return true
+
+    val relation = daoUserRelation.load(accessInfo.db_id, status.account.id)
+    if (relation.muting || relation.blocking || relation.blocked_by) return true
+
+    if (status.filteredV4?.any { it.isHide } == true) return true
+
+    val filters = keywordFilterTrees
+    if (filters != null &&
+        status.matchKeywordFilterWithReblog(accessInfo, filters.treeHide) != null
+    ) {
+        return true
+    }
+
+    return false
+}
+
 fun Column.isFiltered(status: TootStatus): Boolean {
 
     val isMe = accessInfo.isMe(status.account) ||

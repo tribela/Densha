@@ -175,6 +175,7 @@ fun ItemViewHolder.showStatus(
 
     showPreviewCard(status)
     showQuotedStatus(status)
+    autoResolveQuoteFallback(status)
     showSpoilerTextAndContent(status)
     showAttachments(status)
     makeReactionsView(status)

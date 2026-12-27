@@ -639,6 +639,31 @@ fun canTranslateStatus(
     return !isSameTranslationLanguage(target.language, context.translationTargetLanguage())
 }
 
+// 本文中の quote-inline などから引用先を検索APIで解決する
+fun ActMain.resolveQuoteUrl(
+    accessInfo: SavedAccount,
+    url: String,
+    onFinished: (quoted: TootStatus?, error: String?) -> Unit,
+) {
+    launchMain {
+        var quoted: TootStatus? = null
+        var error: String? = null
+        try {
+            runApiTask(
+                accessInfo,
+                progressStyle = ApiTask.PROGRESS_NONE
+            ) { client ->
+                val pair = client.syncStatus(accessInfo, url)
+                quoted = pair.second
+                error = pair.first?.error
+                pair.first
+            }
+        } finally {
+            onFinished(quoted, error)
+        }
+    }
+}
+
 // Mastodon の翻訳APIでトゥートを翻訳する
 fun ActMain.translateStatus(
     accessInfo: SavedAccount,
