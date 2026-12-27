@@ -20,6 +20,14 @@ on:
           - alpha
           - beta
           - production
+      status:
+        description: "Google Play release status (draft is required while the app is a draft)"
+        required: false
+        type: choice
+        default: draft
+        options:
+          - draft
+          - completed
 
 permissions:
   contents: write
@@ -156,4 +164,4 @@ jobs:
           packageName: io.github.tribela.densha
           releaseFiles: app/build/outputs/bundle/fcmRelease/app-fcm-release.aab
           tracks: ${{ inputs.track || 'beta' }}
-          status: completed
+          status: ${{ inputs.status || 'draft' }}
