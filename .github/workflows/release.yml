@@ -112,13 +112,36 @@ jobs:
             app/build/outputs/bundle/fcmRelease/app-fcm-release.aab
             app/build/outputs/apk/fcm/release/app-fcm-release.apk
 
+      - name: Extract release notes from CHANGELOG.md
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          python3 - "$VERSION_NAME" <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          version = sys.argv[1]
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          heading = re.search(
+              rf"^## \[?{re.escape(version)}\]?(?:\s+-[^\n]*)?\s*$", text, re.M
+          )
+          if not heading:
+              sys.exit(f"CHANGELOG.md has no section for version {version}")
+          rest = text[heading.end():]
+          next_heading = re.search(r"^## ", rest, re.M)
+          body = rest[:next_heading.start()] if next_heading else rest
+          pathlib.Path("release-notes.md").write_text(body.strip() + "\n", encoding="utf-8")
+          PY
+
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
           name: Densha ${{ steps.version.outputs.name }}
           tag_name: ${{ github.ref_name }}
-          generate_release_notes: true
+          body_path: release-notes.md
           files: |
             app/build/outputs/bundle/fcmRelease/app-fcm-release.aab
             app/build/outputs/apk/fcm/release/app-fcm-release.apk
