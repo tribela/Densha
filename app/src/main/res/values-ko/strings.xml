@@ -340,6 +340,7 @@
     <string name="account_picker_reply">어떤 계정으로 답글할까요\?</string>
     <string name="reply_from_another_account">다른 계정으로 답글하기</string>
     <string name="launcher_icon_by">앱 아이콘에 대해 フタバ에게 감사합니다.</string>
+    <string name="fork_attribution">Densha는 tateisu의 SubwayTooter를 기반으로 한 포크입니다.</string>
     <string name="ssl_bug_7_0">안드로이드 7.0은 타원 곡선 \"prime256v1\"만 사용할 수 있습니다.
 \n불행히도 당신의 서버는 그것을 지원하지 않는 것 같습니다.
 \n이 버그는 안드로이드 7.1.1에서 고쳐졌습니다.

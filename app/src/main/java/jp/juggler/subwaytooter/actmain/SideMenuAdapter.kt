@@ -84,11 +84,11 @@ class SideMenuAdapter(
         private val log = LogCategory("SideMenuAdapter")
 
         private const val URL_APP_VERSION =
-            "https://mastodon-msg.juggler.jp/appVersion/appVersion.json"
+            "https://api.github.com/repos/tribela/Densha/releases/latest"
         private const val URL_GITHUB_RELEASES =
-            "https://github.com/tateisu/SubwayTooter/releases"
+            "https://github.com/tribela/Densha/releases"
         private const val URL_OLDER_DEVICES =
-            "https://github.com/tateisu/SubwayTooter/discussions/192"
+            "https://github.com/tribela/Densha/releases"
 
         private val itemTypeCount = ItemType.entries.size
 
@@ -216,7 +216,11 @@ class SideMenuAdapter(
                         ?.decodeUTF8()
                         ?.decodeJsonObject()
                         ?: error("missing appVersion json")
-                    releaseInfo = json
+                    json["updated_at"] = json.string("published_at") ?: ""
+                    releaseInfo = JsonObject().apply {
+                        put("stable", json)
+                        put("beta", json)
+                    }
                     versionText = createVersionRow()
                     withContext(AppDispatchers.MainImmediate) {
                         lastVersionView?.get()?.let { view ->

@@ -73,7 +73,7 @@ android {
             dimension = "fcmType"
             versionNameSuffix = "-noFcm"
             applicationIdSuffix = ".noFcm"
-            manifestPlaceholders["customScheme"] = "subwaytooternofcm"
+            manifestPlaceholders["customScheme"] = "denshanofcm"
             dependenciesInfo {
                 // Disables dependency metadata when building APKs.
                 includeInApk = false
@@ -83,7 +83,7 @@ android {
         }
         create("fcm") {
             dimension = "fcmType"
-            manifestPlaceholders["customScheme"] = "subwaytooter"
+            manifestPlaceholders["customScheme"] = "densha"
         }
     }
 

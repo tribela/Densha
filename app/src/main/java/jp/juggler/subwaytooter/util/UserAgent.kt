@@ -16,7 +16,7 @@ fun Context.userAgentDefault(): String {
         App1.log.e(ex, "can't get versionName.")
         "0.0.0"
     }
-    return "SubwayTooter/${versionName} Android/${Build.VERSION.RELEASE}"
+    return "Densha/${versionName} Android/${Build.VERSION.RELEASE}"
 }
 
 fun Context.getUserAgent(): String {

@@ -55,7 +55,7 @@ system qq(tidy -q -e $file);
 
 __DATA__
 
-<p>Mastodon client for Android 8.0 or later.</p>
+<p>Densha is a fork of SubwayTooter, a Mastodon and Misskey client for Android 8.0 or later.</p>
 
 <p><b>Multiple accounts, Multiple columns</b></p>
 <ul>
@@ -71,6 +71,7 @@ __DATA__
 
 <p><b>Other information</b></p>
 <ul>
-<li>source code is here. <a href="https://github.com/tateisu/SubwayTooter">https://github.com/tateisu/SubwayTooter</a></li>
+<li>Source code is here. <a href="https://github.com/tribela/Densha">https://github.com/tribela/Densha</a></li>
+<li>Fork of <a href="https://github.com/tateisu/SubwayTooter">SubwayTooter</a> by tateisu.</li>
 <li>Some of the icons used in this app is based on the Icons8. <a href="https://icons8.com/license/">https://icons8.com/license/</a></li>
 </ul>

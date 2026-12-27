@@ -397,6 +397,7 @@
     <string name="languages">言語</string>
     <string name="last_selection">最後に選択した</string>
     <string name="launcher_icon_by">ランチャーアイコンのデザイン：フタバさん</string>
+    <string name="fork_attribution">Densha は tateisu の SubwayTooter のフォークです。</string>
     <string name="led">LED</string>
     <string name="length_warning">\"%1$s\"が長すぎます(%2$d/%3$d文字).\n標準的なサーバーではエラーとなりますが、一部のサーバーでは通るかも。\nよろしいですか?</string>
     <string name="list">リスト</string>

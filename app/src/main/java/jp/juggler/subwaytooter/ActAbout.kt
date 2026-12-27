@@ -29,10 +29,7 @@ class ActAbout : AppCompatActivity() {
 
         const val EXTRA_SEARCH = "search"
 
-        const val developer_acct = "tateisu@mastodon.juggler.jp"
-        const val official_acct = "SubwayTooter@mastodon.juggler.jp"
-
-        const val url_release = "https://github.com/tateisu/SubwayTooter/releases"
+        const val url_release = "https://github.com/tribela/Densha/releases"
 
         const val url_weblate = "https://hosted.weblate.org/projects/subway-tooter/"
 
@@ -102,16 +99,6 @@ class ActAbout : AppCompatActivity() {
             setResult(RESULT_OK, Intent().apply { putExtra(EXTRA_SEARCH, acct) })
             finish()
         }
-
-        setButton(
-            views.btnDeveloper,
-            getString(R.string.search_for, developer_acct)
-        ) { searchAcct(developer_acct) }
-
-        setButton(
-            views.btnOfficialAccount,
-            getString(R.string.search_for, official_acct)
-        ) { searchAcct(official_acct) }
 
         setButton(
             views.btnReleaseNote,

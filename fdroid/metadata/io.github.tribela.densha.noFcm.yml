@@ -1,0 +1,18 @@
+Categories:
+  - Internet
+License: Apache-2.0
+AuthorName: tribela
+WebSite: https://github.com/tribela/Densha
+SourceCode: https://github.com/tribela/Densha
+IssueTracker: https://github.com/tribela/Densha/issues
+Changelog: https://github.com/tribela/Densha/releases
+
+Name: Densha
+Summary: Mastodon and Misskey client for Android
+Description: |
+    Densha is a fork of SubwayTooter, a Mastodon and Misskey client for
+    Android. Supports multiple accounts, multiple columns, cross-account
+    actions, filters, native translation, quote posts, and notifications.
+
+    This is the nofcm flavor (io.github.tribela.densha.noFcm) intended for
+    F-Droid and IzzyOnDroid. It does not include Firebase Cloud Messaging.

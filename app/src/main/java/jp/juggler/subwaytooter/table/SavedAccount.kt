@@ -615,7 +615,7 @@ class SavedAccount(
                     log.e(ex, "loadAccountList failed.")
                     lazyContext.showToast(
                         true,
-                        ex.withCaption("(SubwayTooter) broken in-app database?")
+                        ex.withCaption("(Densha) broken in-app database?")
                     )
                 }
             }
@@ -633,7 +633,7 @@ class SavedAccount(
                     log.e(ex, "loadAccountList failed.")
                     lazyContext.showToast(
                         true,
-                        ex.withCaption("(SubwayTooter) broken in-app database?")
+                        ex.withCaption("(Densha) broken in-app database?")
                     )
                 }
             }

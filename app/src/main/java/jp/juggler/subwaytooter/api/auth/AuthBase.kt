@@ -11,8 +11,8 @@ import jp.juggler.util.data.notBlank
 
 abstract class AuthBase {
     companion object {
-        private const val DEFAULT_CLIENT_NAME = "SubwayTooter"
-        const val appNameId = "SubwayTooter"
+        private const val DEFAULT_CLIENT_NAME = "Densha"
+        const val appNameId = "Densha"
         const val appDescription = "Android app for federated SNS"
 
         // 20181225 3=>4 client credentialの取得時にもscopeの取得が必要になった

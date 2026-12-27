@@ -364,6 +364,7 @@
     <string name="account_picker_quote_toot">Account to \"quote post\"\?</string>
     <string name="reply_from_another_account">Reply from another account</string>
     <string name="launcher_icon_by">Thanks to フタバ for the application icon.</string>
+    <string name="fork_attribution">Densha is a fork of SubwayTooter by tateisu.</string>
     <string name="ssl_bug_7_0">Android 7.0 can only use the elliptic curve \"prime256v1\".\nUnfortunately your server seems to not support it.\nThis bug has been fixed in Android 7.1.1.\nYou can either upgrade your OS or ask the server administrator to add support to the elliptic curve \"prime256v1\".\nSee also https://code.google.com/p/android/issues/detail?id=224438</string>
     <string name="timeline_font">Timeline font (app restart required)</string>
     <string name="timeline_font_bold">Bold timeline font (app restart required)</string>

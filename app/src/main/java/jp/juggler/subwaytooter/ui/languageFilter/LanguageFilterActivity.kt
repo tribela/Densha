@@ -199,7 +199,7 @@ class LanguageFilterActivity : ComponentActivity() {
         )
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = contentResolver.getType(uri)
-            putExtra(Intent.EXTRA_SUBJECT, "SubwayTooter language filter data")
+            putExtra(Intent.EXTRA_SUBJECT, "Densha language filter data")
             putExtra(Intent.EXTRA_STREAM, uri)
             addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }

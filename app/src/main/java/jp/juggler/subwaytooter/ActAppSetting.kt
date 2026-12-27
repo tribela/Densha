@@ -873,7 +873,7 @@ class ActAppSetting : AppCompatActivity(), View.OnClickListener {
                         FileProvider.getUriForFile(activity, fileProviderAuthority(activity), it)
                     Intent(Intent.ACTION_SEND).apply {
                         type = contentResolver.getType(uri)
-                        putExtra(Intent.EXTRA_SUBJECT, "SubwayTooter app data")
+                        putExtra(Intent.EXTRA_SUBJECT, "Densha app data")
                         putExtra(Intent.EXTRA_STREAM, uri)
                         addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }.launch(arNoop)
@@ -890,7 +890,7 @@ class ActAppSetting : AppCompatActivity(), View.OnClickListener {
             Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 type = "application/zip"
-                putExtra(Intent.EXTRA_TITLE, "SubwayTooter app data.zip")
+                putExtra(Intent.EXTRA_TITLE, "Densha app data.zip")
             }.launch(arSaveAppData)
         } catch (ex: Throwable) {
             log.e(ex, "can't find app that can handle ACTION_CREATE_DOCUMENT.")
@@ -931,7 +931,7 @@ class ActAppSetting : AppCompatActivity(), View.OnClickListener {
         val cacheDir = externalCacheDir ?: cacheDir ?: error("missing cache directory")
         cacheDir.mkdirs()
 
-        val name = "SubwayTooter.${android.os.Process.myPid()}.${android.os.Process.myTid()}.zip"
+        val name = "Densha.${android.os.Process.myPid()}.${android.os.Process.myTid()}.zip"
         val file = File(cacheDir, name)
 
         ZipOutputStream(FileOutputStream(file)).use { zipStream ->
@@ -1334,8 +1334,7 @@ class ActAppSetting : AppCompatActivity(), View.OnClickListener {
 
             val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_EMAIL, arrayOf("tateisu@gmail.com"))
-                putExtra(Intent.EXTRA_SUBJECT, "SubwayTooter bug report")
+                putExtra(Intent.EXTRA_SUBJECT, "Densha bug report")
                 val soc = if (Build.VERSION.SDK_INT >= 31) {
                     "manufacturer=${Build.SOC_MANUFACTURER} product=${Build.SOC_MODEL}"
                 } else {
@@ -1349,7 +1348,7 @@ class ActAppSetting : AppCompatActivity(), View.OnClickListener {
                     |…
                     |    
                     |Don't rewrite below lines.
-                    |SubwayTooter version: $currentVersion $packageName
+                    |Densha version: $currentVersion $packageName
                     |Android version: ${Build.VERSION.RELEASE}
                     |Device: manufacturer=${Build.MANUFACTURER} product=${Build.PRODUCT} model=${Build.MODEL} device=${Build.DEVICE}
                     |$soc

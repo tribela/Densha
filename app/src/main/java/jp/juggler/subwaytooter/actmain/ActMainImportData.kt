@@ -50,7 +50,7 @@ fun ActMain.importAppData(uri: Uri) {
             // アプリ内領域に一時ファイルを作ってコピーする
             val cacheDir = cacheDir
             cacheDir.mkdir()
-            val file = File(cacheDir, "SubwayTooter.${Process.myPid()}.${Process.myTid()}.tmp")
+            val file = File(cacheDir, "Densha.${Process.myPid()}.${Process.myTid()}.tmp")
             val copyBytes = contentResolver.openInputStream(uri)?.use { inStream ->
                 FileOutputStream(file).use { outStream ->
                     inStream.copyTo(outStream)

@@ -157,7 +157,7 @@ class LanguageFilterViewModel(
         cacheDir.mkdirs()
         val file = File(
             cacheDir,
-            "SubwayTooter-language-filter.${Process.myPid()}.${Process.myTid()}.json"
+            "Densha-language-filter.${Process.myPid()}.${Process.myTid()}.json"
         )
         FileOutputStream(file).use {
             it.write(bytes)
