@@ -16,13 +16,10 @@
 #   public *;
 #}
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Preserve the line number information for debugging stack traces and
+# keep Play's deobfuscation (mapping.txt) meaningful.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
 
 -keep public class * implements com.bumptech.glide.module.GlideModule
@@ -36,9 +33,7 @@
 ## for DexGuard only
 #-keepresourcexmlelements manifest/application/meta-data@value=GlideModule
 
--dontobfuscate
-
--keepattributes *Annotation*, InnerClasses
+-keepattributes *Annotation*, InnerClasses, Signature
 #-dontnote kotlinx.serialization.AnnotationsKt # core serialization annotations
 
 # kotlinx-serialization-json specific. Add this if you have java.lang.NoClassDefFoundError kotlinx.serialization.json.JsonObjectSerializer
@@ -62,6 +57,19 @@
 -keep public class com.bumptech.glide.integration.webp.WebpFrame { *; }
 -keep public class com.bumptech.glide.integration.webp.WebpBitmapFactory { *; }
 
-# keep everything
--keep class ** { *; }
--keepclassmembers class ** { *** Companion; }
+# SavedAccount delegated properties are inspected via kotlin-reflect (property annotations),
+# which resolves members through the class's kotlin.Metadata. Keep the class intact.
+-keep class jp.juggler.subwaytooter.table.SavedAccount { *; }
+
+# Anko's customView<T>() instantiates View classes reflectively.
+-keepclassmembers class * extends android.view.View {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+
+# ColumnViewHolder reads these private fields of RecyclerView via reflection.
+-keepclassmembers class androidx.recyclerview.widget.RecyclerView {
+    private androidx.recyclerview.widget.RecyclerView$Recycler mRecycler;
+    private androidx.recyclerview.widget.RecyclerView$State mState;
+}
