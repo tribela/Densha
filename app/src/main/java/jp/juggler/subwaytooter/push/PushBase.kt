@@ -16,7 +16,9 @@ import jp.juggler.util.data.notEmpty
  */
 abstract class PushBase {
     companion object {
-        const val appServerUrlPrefix = "https://mastodon-msg.juggler.jp/api/v2/m"
+        const val appServerUrlPrefix = "https://densha-push.11ax.net/api/v2/m"
+        // 旧中継サーバ。既存の購読がこの端末のものか判定するためだけに使う。
+        const val legacyAppServerUrlPrefix = "https://mastodon-msg.juggler.jp/api/v2/m"
     }
 
     interface SubscriptionLogger {

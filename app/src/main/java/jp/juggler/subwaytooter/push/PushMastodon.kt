@@ -93,8 +93,13 @@ class PushMastodon(
             null -> Unit
             else -> {
                 val params = buildMap {
-                    if (oldEndpointUrl.startsWith(appServerUrlPrefix)) {
-                        oldEndpointUrl.substring(appServerUrlPrefix.length)
+                    val prefix = when {
+                        oldEndpointUrl.startsWith(appServerUrlPrefix) -> appServerUrlPrefix
+                        oldEndpointUrl.startsWith(legacyAppServerUrlPrefix) -> legacyAppServerUrlPrefix
+                        else -> null
+                    }
+                    if (prefix != null) {
+                        oldEndpointUrl.substring(prefix.length)
                             .split("/")
                             .forEach { pair ->
                                 val cols = pair.split("_", limit = 2)

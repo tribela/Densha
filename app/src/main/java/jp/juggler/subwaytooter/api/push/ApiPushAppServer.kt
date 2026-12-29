@@ -17,7 +17,7 @@ import okhttp3.Request
  */
 class ApiPushAppServer(
     private val okHttp: OkHttpClient,
-    private val appServerPrefix: String = "https://mastodon-msg.juggler.jp/api/v2",
+    private val appServerPrefix: String = "https://densha-push.11ax.net/api/v2",
 ) {
     /**
      * 中継エンドポイントが無効になったら削除する
