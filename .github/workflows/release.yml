@@ -165,7 +165,8 @@ jobs:
               note = note[:497].rstrip() + "..."
           play_notes = pathlib.Path("play-notes")
           play_notes.mkdir(exist_ok=True)
-          (play_notes / "whatsnew-en-US").write_text(note + "\n", encoding="utf-8")
+          # Google Play counts the whole file including a trailing newline.
+          (play_notes / "whatsnew-en-US").write_text(note, encoding="utf-8")
           PY
 
       - name: Create GitHub Release
