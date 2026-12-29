@@ -124,9 +124,35 @@ sealed class NotificationType(
     data object ScheduledStatus : NotificationType("scheduled_status")
 
     companion object {
-        val allKnown by lazy {
-            NotificationType::class.sealedSubclasses.mapNotNull { it.objectInstance }
-        }
+        // R8-minified release builds do not resolve sealedSubclasses/objectInstance,
+        // which left the list empty and stripped push subscription alerts.
+        val allKnown = listOf(
+            Mention,
+            Reply,
+            Reblog,
+            Renote,
+            Quote,
+            QuotedUpdate,
+            Follow,
+            Unfollow,
+            Favourite,
+            FollowRequest,
+            FollowRequestMisskey,
+            FollowRequestAcceptedMisskey,
+            PollVoteMisskey,
+            Vote,
+            Poll,
+            Status,
+            Update,
+            AdminSignup,
+            AdminReport,
+            SeveredRelationships,
+            Reaction,
+            EmojiReactionFedibird,
+            EmojiReactionPleroma,
+            StatusReference,
+            ScheduledStatus,
+        )
         val map by lazy {
             allKnown.associateBy { it.code }
         }
